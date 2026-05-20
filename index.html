@@ -1,0 +1,821 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;600;700&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #f3f2f1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Microsoft Top Bar */
+  .ms-topbar {
+    background: #fff;
+    border-bottom: 1px solid #e5e5e5;
+    padding: 0 24px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .ms-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .ms-logo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    width: 20px;
+    height: 20px;
+  }
+
+  .ms-logo-grid span {
+    display: block;
+    border-radius: 1px;
+  }
+
+  .ms-logo-grid span:nth-child(1) { background: #f25022; }
+  .ms-logo-grid span:nth-child(2) { background: #7fba00; }
+  .ms-logo-grid span:nth-child(3) { background: #00a4ef; }
+  .ms-logo-grid span:nth-child(4) { background: #ffb900; }
+
+  .ms-logo-text {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1b1b1b;
+    letter-spacing: -0.2px;
+  }
+
+  .ms-topbar-right {
+    font-size: 12px;
+    color: #605e5c;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .ms-topbar-right a {
+    color: #0078d4;
+    text-decoration: none;
+    font-size: 12px;
+  }
+
+  /* Main container */
+  .main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 4px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    width: 100%;
+    max-width: 440px;
+    overflow: hidden;
+  }
+
+  /* Step indicator */
+  .steps {
+    background: #0078d4;
+    padding: 20px 28px 16px;
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+
+  .step-item {
+    display: flex;
+    align-items: center;
+    flex: 1;
+  }
+
+  .step-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.7);
+    flex-shrink: 0;
+    transition: all 0.3s;
+  }
+
+  .step-circle.active {
+    background: #fff;
+    border-color: #fff;
+    color: #0078d4;
+  }
+
+  .step-circle.done {
+    background: #fff;
+    border-color: #fff;
+    color: #0078d4;
+  }
+
+  .step-line {
+    flex: 1;
+    height: 2px;
+    background: rgba(255,255,255,0.3);
+    margin: 0 6px;
+  }
+
+  .step-line.done {
+    background: rgba(255,255,255,0.8);
+  }
+
+  .step-label {
+    font-size: 10px;
+    color: rgba(255,255,255,0.7);
+    margin-top: 4px;
+    white-space: nowrap;
+  }
+
+  .step-label.active { color: #fff; font-weight: 600; }
+
+  .step-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Card body */
+  .card-body {
+    padding: 28px 28px 24px;
+  }
+
+  .card-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #1b1b1b;
+    margin-bottom: 6px;
+  }
+
+  .card-subtitle {
+    font-size: 13px;
+    color: #605e5c;
+    margin-bottom: 24px;
+    line-height: 1.5;
+  }
+
+  /* Form elements */
+  .form-group {
+    margin-bottom: 16px;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1b1b1b;
+    margin-bottom: 6px;
+  }
+
+  .form-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #8a8886;
+    border-radius: 2px;
+    font-size: 14px;
+    color: #1b1b1b;
+    font-family: inherit;
+    transition: border-color 0.15s;
+    outline: none;
+  }
+
+  .form-input:focus {
+    border-color: #0078d4;
+    box-shadow: 0 0 0 1px #0078d4;
+  }
+
+  .form-input.readonly {
+    background: #f3f2f1;
+    color: #605e5c;
+    cursor: default;
+  }
+
+  /* Verification methods */
+  .method-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .method-card {
+    border: 2px solid #e5e5e5;
+    border-radius: 4px;
+    padding: 14px 12px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+
+  .method-card:hover {
+    border-color: #0078d4;
+    background: #f0f7ff;
+  }
+
+  .method-card.selected {
+    border-color: #0078d4;
+    background: #f0f7ff;
+  }
+
+  .method-icon {
+    font-size: 24px;
+    margin-bottom: 6px;
+  }
+
+  .method-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #1b1b1b;
+    margin-bottom: 2px;
+  }
+
+  .method-desc {
+    font-size: 11px;
+    color: #605e5c;
+  }
+
+  /* Code input */
+  .code-inputs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .code-input {
+    width: 44px;
+    height: 48px;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 600;
+    border: 2px solid #8a8886;
+    border-radius: 2px;
+    color: #1b1b1b;
+    outline: none;
+    transition: border-color 0.15s;
+    font-family: 'Courier New', monospace;
+  }
+
+  .code-input:focus {
+    border-color: #0078d4;
+  }
+
+  .code-input.filled {
+    border-color: #0078d4;
+    background: #f0f7ff;
+  }
+
+  .resend-link {
+    font-size: 12px;
+    color: #0078d4;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    margin-top: 4px;
+  }
+
+  .resend-link:hover { text-decoration: underline; }
+
+  /* Password strength */
+  .pw-strength {
+    margin-top: 8px;
+    margin-bottom: 4px;
+  }
+
+  .pw-bars {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 4px;
+  }
+
+  .pw-bar {
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    background: #e5e5e5;
+    transition: background 0.3s;
+  }
+
+  .pw-bar.weak { background: #d83b01; }
+  .pw-bar.fair { background: #ffb900; }
+  .pw-bar.strong { background: #107c10; }
+
+  .pw-label {
+    font-size: 11px;
+    color: #605e5c;
+  }
+
+  .pw-rules {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: #f3f2f1;
+    border-radius: 2px;
+  }
+
+  .pw-rule {
+    font-size: 11px;
+    color: #605e5c;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+
+  .pw-rule:last-child { margin-bottom: 0; }
+
+  .pw-rule-icon {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #e5e5e5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    flex-shrink: 0;
+    color: #fff;
+  }
+
+  .pw-rule-icon.pass { background: #107c10; }
+
+  /* Buttons */
+  .btn-primary {
+    width: 100%;
+    padding: 10px;
+    background: #0078d4;
+    color: #fff;
+    border: none;
+    border-radius: 2px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s;
+    margin-top: 4px;
+  }
+
+  .btn-primary:hover { background: #106ebe; }
+  .btn-primary:active { background: #005a9e; }
+
+  .btn-secondary {
+    width: 100%;
+    padding: 10px;
+    background: transparent;
+    color: #0078d4;
+    border: 1px solid #0078d4;
+    border-radius: 2px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+    margin-top: 8px;
+  }
+
+  .btn-secondary:hover { background: #f0f7ff; }
+
+  /* Info box */
+  .info-box {
+    background: #f0f7ff;
+    border-left: 3px solid #0078d4;
+    padding: 10px 12px;
+    border-radius: 0 2px 2px 0;
+    margin-bottom: 18px;
+    font-size: 12px;
+    color: #1b1b1b;
+    line-height: 1.5;
+  }
+
+  /* Success state */
+  .success-icon {
+    width: 64px;
+    height: 64px;
+    background: #dff6dd;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 32px;
+  }
+
+  .success-title {
+    font-size: 22px;
+    font-weight: 600;
+    color: #107c10;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+
+  .success-text {
+    font-size: 13px;
+    color: #605e5c;
+    text-align: center;
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+
+  /* Footer */
+  .card-footer {
+    padding: 12px 28px 20px;
+    border-top: 1px solid #f3f2f1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-link {
+    font-size: 12px;
+    color: #0078d4;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .footer-link:hover { text-decoration: underline; }
+
+  /* Bottom bar */
+  .bottom-bar {
+    background: #fff;
+    border-top: 1px solid #e5e5e5;
+    padding: 12px 24px;
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .bottom-bar a {
+    font-size: 11px;
+    color: #605e5c;
+    text-decoration: none;
+  }
+
+  .bottom-bar a:hover { text-decoration: underline; color: #0078d4; }
+
+  /* Animations */
+  .slide-in {
+    animation: slideIn 0.25s ease-out;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(12px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .checkmark-anim {
+    animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  @keyframes pop {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .hidden { display: none; }
+
+  /* Masked email display */
+  .masked-email {
+    font-weight: 600;
+    color: #0078d4;
+  }
+
+  /* Timer */
+  .timer-text {
+    font-size: 11px;
+    color: #605e5c;
+    margin-top: 6px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Top bar -->
+<div class="ms-topbar">
+  <div class="ms-logo">
+    <div class="ms-logo-grid">
+      <span></span><span></span><span></span><span></span>
+    </div>
+    <span class="ms-logo-text">Microsoft</span>
+  </div>
+  <div class="ms-topbar-right">
+    <span>BH Management | Pretium</span>
+    <a href="#">Sign in with a different account</a>
+  </div>
+</div>
+
+<!-- Main -->
+<div class="main">
+  <div class="card">
+
+    <!-- Step indicator -->
+    <div class="steps">
+      <div class="step-wrap">
+        <div class="step-circle active" id="s1">1</div>
+        <div class="step-label active" id="sl1">Verify identity</div>
+      </div>
+      <div class="step-line" id="line1"></div>
+      <div class="step-wrap">
+        <div class="step-circle" id="s2">2</div>
+        <div class="step-label" id="sl2">Confirm code</div>
+      </div>
+      <div class="step-line" id="line2"></div>
+      <div class="step-wrap">
+        <div class="step-circle" id="s3">3</div>
+        <div class="step-label" id="sl3">New password</div>
+      </div>
+      <div class="step-line" id="line3"></div>
+      <div class="step-wrap">
+        <div class="step-circle" id="s4">4</div>
+        <div class="step-label" id="sl4">Done</div>
+      </div>
+    </div>
+
+    <!-- STEP 1: Verify identity -->
+    <div id="step1" class="card-body slide-in">
+      <div class="card-title">Reset your password</div>
+      <div class="card-subtitle">To get started, please verify your account and choose how you'd like to receive your verification code.</div>
+
+      <div class="form-group">
+        <label class="form-label">Email address</label>
+        <input class="form-input readonly" type="text" value="j.martinez@bhmanagement.com" readonly>
+      </div>
+
+      <div class="form-label" style="margin-bottom:10px;">Choose a verification method</div>
+      <div class="method-grid">
+        <div class="method-card selected" id="method-email" onclick="selectMethod('email')">
+          <div class="method-icon">📧</div>
+          <div class="method-title">Email</div>
+          <div class="method-desc">Send code to alternate email</div>
+        </div>
+        <div class="method-card" id="method-phone" onclick="selectMethod('phone')">
+          <div class="method-icon">📱</div>
+          <div class="method-title">Text message</div>
+          <div class="method-desc">Send code to mobile</div>
+        </div>
+        <div class="method-card" id="method-auth" onclick="selectMethod('auth')">
+          <div class="method-icon">🔐</div>
+          <div class="method-title">Authenticator app</div>
+          <div class="method-desc">Use Microsoft Authenticator</div>
+        </div>
+        <div class="method-card" id="method-qa" onclick="selectMethod('qa')">
+          <div class="method-icon">❓</div>
+          <div class="method-title">Security questions</div>
+          <div class="method-desc">Answer your questions</div>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="goStep(2)">Send verification code →</button>
+      <button class="btn-secondary" onclick="window.open('https://support.freshservice.com','_blank')">Back to Help Desk portal</button>
+    </div>
+
+    <!-- STEP 2: Enter code -->
+    <div id="step2" class="card-body slide-in hidden">
+      <div class="card-title">Enter verification code</div>
+      <div class="card-subtitle">We sent a 6-digit code to <span class="masked-email">j.ma***@bh***.com</span>. The code expires in 10 minutes.</div>
+
+      <div class="info-box">
+        Check your alternate email inbox. If you don't see it within a minute, check your spam folder.
+      </div>
+
+      <div class="form-label">Verification code</div>
+      <div class="code-inputs">
+        <input class="code-input" type="text" maxlength="1" id="c1" oninput="moveNext(this,'c2')" onkeyup="styleCode(this)">
+        <input class="code-input" type="text" maxlength="1" id="c2" oninput="moveNext(this,'c3')" onkeyup="styleCode(this)">
+        <input class="code-input" type="text" maxlength="1" id="c3" oninput="moveNext(this,'c4')" onkeyup="styleCode(this)">
+        <input class="code-input" type="text" maxlength="1" id="c4" oninput="moveNext(this,'c5')" onkeyup="styleCode(this)">
+        <input class="code-input" type="text" maxlength="1" id="c5" oninput="moveNext(this,'c6')" onkeyup="styleCode(this)">
+        <input class="code-input" type="text" maxlength="1" id="c6" oninput="checkCode()" onkeyup="styleCode(this)">
+      </div>
+      <div class="timer-text" id="timer-text">Code expires in <strong>09:47</strong></div>
+      <a class="resend-link" onclick="resendCode()">Didn't receive a code? Resend</a>
+
+      <button class="btn-primary" style="margin-top:20px;" onclick="goStep(3)">Verify code →</button>
+      <button class="btn-secondary" onclick="goStep(1)">← Back</button>
+    </div>
+
+    <!-- STEP 3: New password -->
+    <div id="step3" class="card-body slide-in hidden">
+      <div class="card-title">Create new password</div>
+      <div class="card-subtitle">Your new password must be different from your previous 5 passwords.</div>
+
+      <div class="form-group">
+        <label class="form-label">New password</label>
+        <input class="form-input" type="password" id="pw1" placeholder="Enter new password" oninput="checkPwStrength(this.value)">
+        <div class="pw-strength">
+          <div class="pw-bars">
+            <div class="pw-bar" id="bar1"></div>
+            <div class="pw-bar" id="bar2"></div>
+            <div class="pw-bar" id="bar3"></div>
+            <div class="pw-bar" id="bar4"></div>
+          </div>
+          <div class="pw-label" id="pw-strength-label">Enter a password to see strength</div>
+        </div>
+        <div class="pw-rules">
+          <div class="pw-rule"><div class="pw-rule-icon" id="r1">✓</div> At least 8 characters</div>
+          <div class="pw-rule"><div class="pw-rule-icon" id="r2">✓</div> At least one uppercase letter</div>
+          <div class="pw-rule"><div class="pw-rule-icon" id="r3">✓</div> At least one number</div>
+          <div class="pw-rule"><div class="pw-rule-icon" id="r4">✓</div> At least one special character (!@#$%)</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Confirm new password</label>
+        <input class="form-input" type="password" id="pw2" placeholder="Re-enter new password">
+      </div>
+
+      <button class="btn-primary" onclick="goStep(4)">Reset password →</button>
+      <button class="btn-secondary" onclick="goStep(2)">← Back</button>
+    </div>
+
+    <!-- STEP 4: Success -->
+    <div id="step4" class="card-body slide-in hidden">
+      <div class="success-icon checkmark-anim">✅</div>
+      <div class="success-title">Password reset successful</div>
+      <div class="success-text">
+        Your password has been updated. You can now sign in to all Microsoft 365 applications and BH Management systems using your new password.<br><br>
+        <strong>Note:</strong> It may take up to 60 seconds for the change to take effect across all devices.
+      </div>
+      <button class="btn-primary" onclick="signIn()">Sign in now →</button>
+      <div style="text-align:center; margin-top:12px;">
+        <a class="resend-link" onclick="goStep(1)">Reset another account</a>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="card-footer">
+      <a class="footer-link" href="#">Having trouble?</a>
+      <a class="footer-link" href="#">Contact IT Help Desk</a>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom bar -->
+<div class="bottom-bar">
+  <a href="#">Terms of use</a>
+  <a href="#">Privacy & cookies</a>
+  <a href="#">Accessibility</a>
+  <a href="#">© 2025 Microsoft Corporation</a>
+</div>
+
+<script>
+  let selectedMethod = 'email';
+  let timerInterval;
+
+  function selectMethod(method) {
+    selectedMethod = method;
+    document.querySelectorAll('.method-card').forEach(c => c.classList.remove('selected'));
+    document.getElementById('method-' + method).classList.add('selected');
+  }
+
+  function goStep(n) {
+    for (let i = 1; i <= 4; i++) {
+      document.getElementById('step' + i).classList.add('hidden');
+    }
+    const el = document.getElementById('step' + n);
+    el.classList.remove('hidden');
+    el.classList.remove('slide-in');
+    void el.offsetWidth;
+    el.classList.add('slide-in');
+
+    // Update step indicators
+    for (let i = 1; i <= 4; i++) {
+      const circle = document.getElementById('s' + i);
+      const label = document.getElementById('sl' + i);
+      circle.classList.remove('active', 'done');
+      label.classList.remove('active');
+
+      if (i < n) {
+        circle.classList.add('done');
+        circle.innerHTML = '✓';
+      } else if (i === n) {
+        circle.classList.add('active');
+        circle.innerHTML = i;
+        label.classList.add('active');
+      } else {
+        circle.innerHTML = i;
+      }
+    }
+
+    // Update lines
+    for (let i = 1; i <= 3; i++) {
+      const line = document.getElementById('line' + i);
+      line.classList.toggle('done', i < n);
+    }
+
+    if (n === 2) startTimer();
+    if (n === 4) {
+      clearInterval(timerInterval);
+      document.getElementById('step4').querySelector('.checkmark-anim') &&
+        setTimeout(() => {}, 100);
+    }
+  }
+
+  function moveNext(el, nextId) {
+    if (el.value.length === 1) {
+      const next = document.getElementById(nextId);
+      if (next) next.focus();
+    }
+  }
+
+  function styleCode(el) {
+    el.classList.toggle('filled', el.value.length > 0);
+  }
+
+  function checkCode() {
+    // Auto-advance after last digit
+    const allFilled = ['c1','c2','c3','c4','c5','c6'].every(id =>
+      document.getElementById(id).value.length === 1
+    );
+  }
+
+  function resendCode() {
+    ['c1','c2','c3','c4','c5','c6'].forEach(id => {
+      const el = document.getElementById(id);
+      el.value = '';
+      el.classList.remove('filled');
+    });
+    document.getElementById('c1').focus();
+    startTimer();
+    document.getElementById('timer-text').innerHTML = 'New code sent! Expires in <strong>10:00</strong>';
+  }
+
+  let timerSeconds = 587;
+  function startTimer() {
+    clearInterval(timerInterval);
+    timerSeconds = 587;
+    timerInterval = setInterval(() => {
+      timerSeconds--;
+      if (timerSeconds <= 0) {
+        clearInterval(timerInterval);
+        document.getElementById('timer-text').innerHTML = '<span style="color:#d83b01">Code expired. Please request a new one.</span>';
+        return;
+      }
+      const m = Math.floor(timerSeconds / 60);
+      const s = timerSeconds % 60;
+      document.getElementById('timer-text').innerHTML =
+        `Code expires in <strong>${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}</strong>`;
+    }, 1000);
+  }
+
+  function checkPwStrength(val) {
+    const bars = ['bar1','bar2','bar3','bar4'];
+    const rules = [
+      { id: 'r1', test: val.length >= 8 },
+      { id: 'r2', test: /[A-Z]/.test(val) },
+      { id: 'r3', test: /[0-9]/.test(val) },
+      { id: 'r4', test: /[!@#$%^&*]/.test(val) }
+    ];
+
+    rules.forEach(r => {
+      const el = document.getElementById(r.id);
+      el.classList.toggle('pass', r.test);
+    });
+
+    const score = rules.filter(r => r.test).length;
+    const label = document.getElementById('pw-strength-label');
+
+    bars.forEach((b, i) => {
+      const el = document.getElementById(b);
+      el.className = 'pw-bar';
+      if (i < score) {
+        if (score <= 1) el.classList.add('weak');
+        else if (score <= 2) el.classList.add('fair');
+        else if (score <= 3) el.classList.add('fair');
+        else el.classList.add('strong');
+      }
+    });
+
+    const labels = ['', 'Weak', 'Fair', 'Good', 'Strong'];
+    const colors = ['', '#d83b01', '#ffb900', '#ffb900', '#107c10'];
+    label.innerHTML = score > 0 ? `<span style="color:${colors[score]};font-weight:600">${labels[score]}</span>` : 'Enter a password to see strength';
+  }
+
+  function signIn() {
+    alert('Redirecting to Microsoft 365 sign-in...\n\n(In your demo, this would navigate to the Microsoft login page)');
+  }
+</script>
+</body>
+</html>
